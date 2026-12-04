@@ -247,7 +247,7 @@ html.zs input:not([type=color]):not([type=checkbox]):not([type=radio]),html.zs t
 .dd{font:400 18px 'Courier Prime',monospace;min-width:76px;white-space:nowrap;font-weight:700}.dd.past{color:var(--mute);font-weight:400}
 .wdt{font:400 12px "Noto Sans KR";color:var(--mute);margin-left:8px}
 .rcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin-top:6px}.rw{font-size:11px;color:var(--mute);padding-bottom:2px}
-.rcal button{min-height:34px;width:34px;margin:0 auto;border-radius:50%;font-size:12.5px;padding:0;position:relative}
+.rcal button{min-height:0!important;width:34px;height:34px;aspect-ratio:1;align-self:center;justify-self:center;margin:0 auto;border-radius:50%;font-size:12.5px;line-height:1;padding:0;position:relative}
 .rcal button.rd{background:#fadbe0;color:#3a2328}.rcal button.fin{background:var(--ink);color:var(--bg)}.rcal button.td{font-weight:700;text-decoration:underline}.rcal button.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
 .rv{display:flex;gap:6px;align-items:flex-start;margin-top:4px}.rv textarea{flex:1;border:0;padding:6px 0;background:none;min-height:30px;resize:none}.rv textarea:focus-visible{outline:none}.rv .btn{display:none}.rv.dirty .btn{display:block}
 .list li.swl{position:relative;overflow:hidden;padding:0}.swbg{position:absolute;inset:1px 0;display:flex;justify-content:flex-end;background:#e5484d;border-radius:10px}.swbg button{width:76px;color:#fff;font-weight:500}
@@ -470,7 +470,7 @@ function vStudy(){
   return `<div class="grid">${seg}
   <section class="card"><h2><i></i><span>디데이</span>${dds.length&&openF!=='fDday'?PB('fDday'):''}</h2>
   ${dds.length?`<ul class="list">${dds.map(x=>{const pd=parseK(x.date);return `<li><span class="dd ${x.date<today?'past':''}">${dd(x.date)}</span><span class="tx">${esc(x.name)}<span class="sub">${pd.getFullYear()}.${pd.getMonth()+1}.${pd.getDate()}</span></span><button class="x" data-a="deldday" data-id="${esc(x.id)}" aria-label="삭제">×</button></li>`}).join('')}</ul>`:'<p class="empty">시험이나 마감일을 추가해 보세요.</p>'}
-  ${shown('fDday',dds.length)?`<div id="wDday"><form class="add" id="fDday"><input name="name" placeholder="이름 (예: JLPT N2)" required autocomplete="off" maxlength="30"><input class="t" style="flex:0 0 132px" type="date" name="date" required aria-label="날짜"><button class="btn co">추가</button></form></div>`:''}</section>
+  ${shown('fDday',dds.length)?`<div id="wDday"><form class="add" id="fDday"><input name="name" placeholder="이름 (예: JLPT N2)" required autocomplete="off" maxlength="30"><button type="button" class="tbtn dbtn" style="flex:0 0 auto" data-a="dpick">날짜 선택</button><input type="hidden" name="date"><button class="btn co">추가</button></form></div>`:''}</section>
   <section class="card"><h2><i></i><span>오늘 할 공부</span><span class="r">${st.length?st.filter(x=>x.done).length+' / '+st.length:''}</span>${st.length&&openF!=='fSTodo'?PB('fSTodo'):''}</h2>
   ${st.length?`<ul class="list">${st.map(x=>`<li class="${x.done?'done':''}"><button class="ck" data-a="stodo" data-id="${esc(x.id)}" aria-label="완료"><span>${x.done?'✓':''}</span></button><span class="tx">${esc(x.text)}</span><button class="x" data-a="delstodo" data-id="${esc(x.id)}" aria-label="삭제">×</button></li>`).join('')}</ul>`:'<p class="empty">오늘 할 공부를 적어 보세요.</p>'}
   ${shown('fSTodo',st.length)?`<div id="wSTodo"><form class="add" id="fSTodo"><input name="text" placeholder="예: 문법 3과 복습" required autocomplete="off" maxlength="80"><button class="btn co">추가</button></form></div>`:''}</section>
@@ -679,7 +679,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;if(['fTodo','fMed','fStudy','fSTodo','fDday','fEx'].includes(f.id))openF=null;const v=n=>(f.elements[n]?.value||'').trim();
   if(f.id==='fEx'){const d=edit(cur);d.ex=[...(d.ex||[]),{id:uid(),type:v('type'),min:Math.max(0,parseInt(v('min'))||0)}];saveDay(cur);render();return}
-  if(f.id==='fDday'){const dt=v('date');if(!/^\d{4}-\d{2}-\d{2}$/.test(dt))return;S.settings.ddays=[...(S.settings.ddays||[]),{id:uid(),name:v('name'),date:dt}];saveSet();render();return}
+  if(f.id==='fDday'){const dt=v('date');if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){openF='fDday';toast('날짜를 골라 주세요');return}S.settings.ddays=[...(S.settings.ddays||[]),{id:uid(),name:v('name'),date:dt}];saveSet();render();return}
   if(f.id==='fSTodo'){const d=edit(cur);d.stodo=[...(d.stodo||[]),{id:uid(),text:v('text'),done:false}];saveDay(cur);render();const i=$('#fSTodo input');if(i&&matchMedia('(min-width:900px)').matches)i.focus();return}
   if(f.id==='fCat'){const nid=uid();S.settings.cats=[...CATS(),{id:nid,name:v('name'),color:okC(f.elements.color.value)}];newCol=null;colPick=null;lastCat=nid;try{localStorage.setItem('harunote-cat',nid)}catch(e){}saveSet();if(EV){evSync();EV.cat=nid;evRender()}render();return}
   if(f.id==='fProfile'){const h=v('handle').toLowerCase(),n=v('name');if(!/^[a-z0-9_]{3,15}$/.test(h)){toast('아이디는 영어 소문자·숫자·_ 로 3~15자예요');return}
